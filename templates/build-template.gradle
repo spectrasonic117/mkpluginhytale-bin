@@ -1,0 +1,53 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // compileOnly files('libs/HytaleServer.jar')
+}
+
+application {
+    mainClass = "com.${project.group}.${rootProject.name}.Main"
+}
+
+jar {
+    destinationDirectory = file("${rootDir}/out")
+    archiveFileName = "${rootProject.name}-${version}.jar"
+}
+
+def targetJavaVersion = "${javaVersion}"
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+}
+
+tasks.named("processResources") {
+    def replaceProperties = [
+        "plugin_group": findProperty("plugin_group"),
+        "plugin_maven_group": project.group,
+        "plugin_name": project.name,
+        "plugin_version": project.version,
+        "server_version": findProperty("server_version"),
+
+        "plugin_description": findProperty("plugin_description"),
+        "plugin_website": findProperty("plugin_website"),
+
+        "plugin_main_entrypoint": findProperty("plugin_main_entrypoint"),
+        "plugin_author": findProperty("plugin_author")
+    ]
+
+    filesMatching("manifest.json") {
+        expand(replaceProperties)
+    }
+
+    inputs.properties(replaceProperties)
+}

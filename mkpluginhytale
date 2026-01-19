@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+EXEC_BIN="mkpluginhytale"
+EXEC_PATH="/opt/${EXEC_BIN}"
+exec ${EXEC_PATH}/${EXEC_BIN}.sh "$@"
