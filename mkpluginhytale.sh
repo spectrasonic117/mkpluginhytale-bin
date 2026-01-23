@@ -1,6 +1,5 @@
 #!/bin/bash
 
-
 # === Colors ===
 BLACK="$(tput setaf 0)"
 RED="$(tput setaf 1)"
@@ -28,53 +27,52 @@ BWHITE="$(tput setab 7)"
 BRESET="$(tput sgr 0)"
 
 function select_option {
-    local selected=0
-    local options=("$@")
-    local num_options=${#options[@]}
+  local selected=0
+  local options=("$@")
+  local num_options=${#options[@]}
 
-    # Ocultar cursor y configurar trap para restaurar
-    tput civis
-    trap 'tput cnorm; exit' INT TERM
+  # Ocultar cursor y configurar trap para restaurar
+  tput civis
+  trap 'tput cnorm; exit' INT TERM
 
-    while true; do
-        # Limpiar pantalla y mostrar opciones
-        clear
-        echo "${YELLOW}Use ↑/↓ para navegar, Enter para seleccionar:${RESET}"
-        echo
-        for i in "${!options[@]}"; do
-            if [[ $i -eq $selected ]]; then
-                echo "${GREEN}▶ ${options[$i]}${RESET}"
-            else
-                echo "  ${options[$i]}"
-            fi
-        done
-        echo
-
-        # Leer entrada del teclado
-        read -rsn3 key 2>/dev/null
-
-        case "$key" in
-            $'\x1b[A')  # Flecha arriba
-                ((selected--))
-                ;;
-            $'\x1b[B')  # Flecha abajo
-                ((selected++))
-                ;;
-            "")  # Enter
-                break
-                ;;
-        esac
-
-        # Mantener selección dentro de límites
-        if [[ $selected -lt 0 ]]; then selected=$((num_options - 1)); fi
-        if [[ $selected -ge $num_options ]]; then selected=0; fi
+  while true; do
+    # Limpiar pantalla y mostrar opciones
+    clear
+    echo "${YELLOW}Use ↑/↓ para navegar, Enter para seleccionar:${RESET}"
+    echo
+    for i in "${!options[@]}"; do
+      if [[ $i -eq $selected ]]; then
+        echo "${GREEN}▶ ${options[$i]}${RESET}"
+      else
+        echo "  ${options[$i]}"
+      fi
     done
+    echo
 
-    # Restaurar cursor
-    tput cnorm
-    return $selected
+    # Leer entrada del teclado
+    read -rsn3 key 2>/dev/null
+
+    case "$key" in
+    $'\x1b[A') # Flecha arriba
+      ((selected--))
+      ;;
+    $'\x1b[B') # Flecha abajo
+      ((selected++))
+      ;;
+    "") # Enter
+      break
+      ;;
+    esac
+
+    # Mantener selección dentro de límites
+    if [[ $selected -lt 0 ]]; then selected=$((num_options - 1)); fi
+    if [[ $selected -ge $num_options ]]; then selected=0; fi
+  done
+
+  # Restaurar cursor
+  tput cnorm
+  return $selected
 }
-
 
 printf "
 
@@ -93,7 +91,6 @@ $GREEN v1.0.0
 
 # === Versions Variables ===
 
-
 # Lombok
 lombok_content=$(curl -s "https://central.sonatype.com/artifact/org.projectlombok/lombok")
 LOMBOK_VERSION=$(echo "$lombok_content" | grep -oE 'pkg:maven/org\.projectlombok/lombok@([0-9]+\.[0-9]+\.[0-9]+)' | sed 's/.*@//' | head -n 1)
@@ -101,7 +98,6 @@ LOMBOK_VERSION=$(echo "$lombok_content" | grep -oE 'pkg:maven/org\.projectlombok
 # Shadow-Gradle-Plugin
 shadow_gradle_content=$(curl -s "https://central.sonatype.com/artifact/com.gradleup.shadow/shadow-gradle-plugin")
 GRADLE_SHADOW_VERSION=$(echo "$shadow_gradle_content" | grep -oE 'pkg:maven/com.gradleup.shadow/shadow-gradle-plugin@([0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+)?)' | sed 's/.*@//' | head -n 1)
-
 
 # PAPERAPI_VERSION will be selected
 # API_VERSION will be determined based on version
@@ -119,18 +115,18 @@ TEMPLATES_DIR="/opt/mkpluginhytale/templates"
 
 # Parse arguments
 if [ $# -eq 0 ]; then
-    # No args, prompt for both
-    :
+  # No args, prompt for both
+  :
 elif [ $# -eq 1 ]; then
-    # Only project name, prompt for compiler
-    PROJECT_NAME="$1"
+  # Only project name, prompt for compiler
+  PROJECT_NAME="$1"
 fi
 
 if [ -z "$PROJECT_NAME" ]; then
-    read -p "${BMAGENTA}${BLACK} Plugin Project:${RESET} " PROJECT_NAME
+  read -p "${BMAGENTA}${BLACK} Plugin Project:${RESET} " PROJECT_NAME
 elif [ -d "$PROJECT_NAME" ]; then
-    echo "${RED}El proyecto ya existe, ${WHITE}Usa otro nombre!"
-    exit 1
+  echo "${RED}El proyecto ya existe, ${WHITE}Usa otro nombre!"
+  exit 1
 fi
 
 # === Project Setup ===
@@ -173,10 +169,11 @@ plugin_website=spectrasonic.xyz
 plugin_main_entrypoint=com.spectrasonic.\$projectName.Main
 server_version=*
 
-" > gradle.properties
+" >gradle.properties
 
 # Download Hytale Plugin Agent
-command curl https://gitlab.com/Spectrasonic/agents/-/raw/master/Hytale_PluginDev_Agent.md -o ${PWD}/AGENTS.md
+command curl https://gitlab.com/Spectrasonic/agents/-/raw/master/Hytale/Hytale_PluginDev_Agent.md -o ${PWD}/AGENTS.md
+command curl https://gitlab.com/Spectrasonic/agents/-/raw/master/Hytale/Hytale_Modding_Rules.md -o ${PWD}/MODDING_RULES.md
 
 # Save Files
 mkdir -p "$PWD/src/main/resources"
@@ -184,8 +181,7 @@ mkdir -p "$PWD/src/main/java/com/${AUTHOR}/${PROJECT_NAME}"/{managers,commands,e
 
 # Hytale Manifest Json
 
-printf '{"Group":"%s","Name":"%s","Version":"%s","Description":"A Plugin for Hytale","Authors":[{"Name":"%s"}],"Website":"spectrasonic.xyz","ServerVersion":"*","Dependencies":{},"OptionalDependencies":{},"DisabledByDefault":false,"IncludesAssetPack":true,"Main":"com.%s.%s.Main"}' "$AUTHOR" "$PROJECT_NAME" "$PLUGIN_VERSION" "$AUTHOR" "$AUTHOR" "$PROJECT_NAME" > "$PWD/src/main/resources/manifest.json"
-
+printf '{"Group":"%s","Name":"%s","Version":"%s","Description":"A Plugin for Hytale","Authors":[{"Name":"%s"}],"Website":"spectrasonic.xyz","ServerVersion":"*","Dependencies":{},"OptionalDependencies":{},"DisabledByDefault":false,"IncludesAssetPack":true,"Main":"com.%s.%s.Main"}' "$AUTHOR" "$PROJECT_NAME" "$PLUGIN_VERSION" "$AUTHOR" "$AUTHOR" "$PROJECT_NAME" >"$PWD/src/main/resources/manifest.json"
 
 # Copy Main Class Template
 cp "$TEMPLATES_DIR/Main-template.java" "${PWD}/src/main/java/com/${AUTHOR}/${PROJECT_NAME}/Main.java"
@@ -209,7 +205,7 @@ sed -i '' "s|\${PROJECT_NAME}|$PROJECT_NAME|g" "${PWD}/src/main/java/com/${AUTHO
 
 # Remove .git if exists and reinitialize
 if [ -d .git ]; then
-    command rm -rf .git/
+  command rm -rf .git/
 fi
 command git init -q
 
